@@ -15,3 +15,6 @@ pub use undelegate::*;
 
 pub mod close_user;
 pub use close_user::*;
+
+pub mod request_vrf;
+pub use request_vrf::*;

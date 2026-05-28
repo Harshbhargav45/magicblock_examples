@@ -9,7 +9,7 @@ mod instructions;
 
 use instructions::*;
 
-declare_id!("9ChqoFDgVmmvD6Hcajv2JppVZ7S1qPDozrTw4V7q2yLP");
+declare_id!("C5Nf94QWdaWWnn7ix2Dzi2Fkpo22mpW8MQSUUdvHRMdF");
 
 #[ephemeral]
 #[program]
@@ -26,6 +26,26 @@ pub mod er_state_account {
     pub fn update(ctx: Context<UpdateUser>, new_data: u64) -> Result<()> {
         ctx.accounts.update(new_data)?;
         
+        Ok(())
+    }
+
+    pub fn request_vrf_outside(ctx: Context<RequestVrfOutside>, client_seed: u8) -> Result<()> {
+        ctx.accounts.request_vrf_outside(client_seed)?;
+        Ok(())
+    }
+
+    pub fn callback_outside(ctx: Context<CallbackOutside>, randomness: [u8; 32]) -> Result<()> {
+        ctx.accounts.callback_outside(randomness)?;
+        Ok(())
+    }
+
+    pub fn request_vrf_inside(ctx: Context<RequestVrfInside>, client_seed: u8) -> Result<()> {
+        ctx.accounts.request_vrf_inside(client_seed)?;
+        Ok(())
+    }
+
+    pub fn callback_inside(ctx: Context<CallbackInside>, randomness: [u8; 32]) -> Result<()> {
+        ctx.accounts.callback_inside(randomness)?;
         Ok(())
     }
 

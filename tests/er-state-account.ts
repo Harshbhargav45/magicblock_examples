@@ -50,6 +50,21 @@ describe("er-state-account", () => {
     console.log("\nUser Account State Updated: ", tx);
   });
 
+  it("Request VRF Outside ER!", async () => {
+    const tx = await program.methods.requestVrfOutside(0).accountsPartial({
+      user: anchor.Wallet.local().publicKey,
+      userAccount: userAccount,
+    })
+    .rpc({ skipPreflight: true });
+    console.log("\nVRF Randomness Requested Outside ER: ", tx);
+
+    console.log("Waiting for VRF callback...");
+    await new Promise(resolve => setTimeout(resolve, 5000));
+    
+    const account = await program.account.userAccount.fetch(userAccount);
+    console.log("User Account data after Outside VRF: ", account.data.toString());
+  });
+
   it("Delegate to Ephemeral Rollup!", async () => {
 
     let tx = await program.methods.delegate().accountsPartial({
@@ -80,6 +95,28 @@ describe("er-state-account", () => {
   );
 
     console.log("\nUser Account State Updated: ", txHash);
+  });
+
+  it("Request VRF Inside ER!", async () => {
+    let tx = await program.methods.requestVrfInside(0).accountsPartial({
+      user: providerEphemeralRollup.wallet.publicKey,
+      userAccount: userAccount,
+    })
+    .transaction();
+
+    tx.feePayer = providerEphemeralRollup.wallet.publicKey;
+    tx.recentBlockhash = (await providerEphemeralRollup.connection.getLatestBlockhash()).blockhash;
+    tx = await providerEphemeralRollup.wallet.signTransaction(tx);
+    const txHash = await providerEphemeralRollup.sendAndConfirm(tx, [], {skipPreflight: false});
+    const txCommitSgn = await GetCommitmentSignature(
+      txHash,
+      providerEphemeralRollup.connection
+    );
+
+    console.log("\nVRF Randomness Requested Inside ER: ", txHash);
+
+    console.log("Waiting for VRF callback inside ER...");
+    await new Promise(resolve => setTimeout(resolve, 3000));
   });
 
   it("Commit and undelegate from Ephemeral Rollup!", async () => {
